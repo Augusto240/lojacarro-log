@@ -1,39 +1,40 @@
 # lojacarro-log
 
-Modulo de log da LojaCarro. Ele fica escutando a fila `augusto` no RabbitMQ e salva num arquivo cada operacao feita
-com os carros.
+Modulo de log da LojaCarro. Ele fica escutando a fila `augusto_erick` no RabbitMQ e salva num arquivo cada operacao
+feita em qualquer modulo (carros, vendas, test drive, contabilidade, ADM e usuarios).
 
 Autor: Jose Augusto
 
-Fiz em cima do `Enviar.java` e do `Receber.java` que o professor passou. Troquei a fila `preco` por `augusto` e
-mudei o `Receber` para salvar a operacao em vez de responder a mensagem.
+Fiz em cima do `Enviar.java` e do `Receber.java` que o professor passou.
 
-## Mensagem
+## Mensagens
 
-A LojaCarro manda um `OperacaoCarroDTO` em JSON, por exemplo:
+Os modulos mandam um `LogOperacaoDTO` em JSON, por exemplo:
 
 ```json
 {
-  "operacao": "CARRO_CRIADO",
-  "dataHora": "2026-10-27T14:05:30",
+  "modulo": "TEST_DRIVE",
+  "operacao": "TEST_DRIVE_CRIADO",
+  "dataHora": "2026-11-04T14:08:41",
   "usuarioId": 2,
   "usuarioNome": "Maria Oliveira",
-  "carroId": 1,
-  "marca": "Toyota",
-  "modelo": "Corolla",
-  "ano": 2024,
-  "requestId": "web-abc123"
+  "registroId": 1,
+  "descricao": "test drive #1 do carro #1 com Bruno Lima em 2026-11-10T15:30",
+  "requestId": "3a1ab01a"
 }
 ```
 
-O `RegistroOperacao` transforma o JSON de volta no DTO (com o Jackson) e escreve uma linha no `operacoes.log`:
+O `RegistroOperacao` transforma o JSON de volta no DTO e escreve uma linha no `operacoes.log`:
 
 ```
-27/10/2026 14:05:30 | CARRO_CRIADO | Maria Oliveira (#2) | carro #1 Toyota Corolla 2024 | req=web-abc123
+04/11/2026 14:08:41 | TEST_DRIVE | TEST_DRIVE_CRIADO | Maria Oliveira (#2) | test drive #1 do carro #1 com Bruno Lima em 2026-11-10T15:30 | req=3a1ab01a
 ```
 
-Se chegar alguma coisa que nao e JSON ela e salva do jeito que veio. E se o modulo estiver desligado as mensagens
-ficam esperando na fila e sao lidas quando ele voltar.
+## O ADM vai e volta
+
+O ADM e o unico que espera resposta. Ele manda `{"tipo":"CONSULTA_LOGS","quantidade":50}` com o `replyTo` preenchido,
+e o `Receber` responde nessa fila com as ultimas linhas do `operacoes.log` em JSON. Igual a ideia do `Receber`
+original, que devolvia `"true"` para a fila que vinha na mensagem.
 
 ## Rodando
 
@@ -42,17 +43,18 @@ ficam esperando na fila e sao lidas quando ele voltar.
 java -jar target/lojacarro-log.jar
 ```
 
-Por padrao ele conecta no RabbitMQ do laboratorio (10.209.1.53, admin / admin), que so funciona na rede cabeada.
-Fora de la da pra apontar para outro:
+Por padrao conecta no RabbitMQ do professor (15.228.215.36, usuario `aluno`). A senha nao fica no codigo, entao
+precisa passar ela na variavel `RABBITMQ_SENHA`:
 
 ```
-RABBITMQ_HOST=localhost java -jar target/lojacarro-log.jar
+RABBITMQ_SENHA=senha_do_professor java -jar target/lojacarro-log.jar
 ```
 
-O arquivo `operacoes.log` e criado na pasta onde o programa rodou (ou onde a variavel `ARQUIVO_OPERACOES` mandar).
+Para usar outro RabbitMQ e so trocar `RABBITMQ_HOST` (e o usuario com `RABBITMQ_USUARIO`). O arquivo `operacoes.log` e
+criado na pasta onde o programa rodou (ou onde a variavel `ARQUIVO_OPERACOES` mandar).
 
 Para mandar uma mensagem de teste para a fila:
 
 ```
-java -cp target/lojacarro-log.jar ifrn.edu.br.Enviar
+RABBITMQ_SENHA=senha_do_professor java -cp target/lojacarro-log.jar ifrn.edu.br.Enviar
 ```

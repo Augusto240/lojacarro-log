@@ -1,5 +1,6 @@
 package ifrn.edu.br;
 
+import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
@@ -15,6 +16,9 @@ public class Receber {
             Path.of(System.getenv().getOrDefault("ARQUIVO_OPERACOES", "operacoes.log")));
 
     public static void main(String[] args) {
+        if (Enviar.SENHA.isBlank()) {
+            System.out.println("Defina a variavel RABBITMQ_SENHA com a senha do RabbitMQ antes de rodar");
+        }
         try {
             lerMensagem();
         } catch (IOException e) {
@@ -27,13 +31,13 @@ public class Receber {
         Connection connection;
         Channel channel;
 
-        String QUEUE_NAME1 = "augusto";
-        String EXCHANGE_NAME1 = "augusto";
+        String QUEUE_NAME1 = "augusto_erick";
+        String EXCHANGE_NAME1 = "augusto_erick";
         try {
             factory = new ConnectionFactory();
             factory.setUri("amqp://" + Enviar.HOST + ":5672");
-            factory.setUsername("admin");
-            factory.setPassword("admin");
+            factory.setUsername(Enviar.USUARIO);
+            factory.setPassword(Enviar.SENHA);
 
             connection = factory.newConnection();
             channel = connection.createChannel();
@@ -47,6 +51,19 @@ public class Receber {
             DeliverCallback deliverCallbackQuestion = (consumerTag, delivery) -> {
                 String message = new String(delivery.getBody(), StandardCharsets.UTF_8);
                 System.out.println("MENSAGEM RECEBIDA = '" + message + "'");
+
+                String respostaPara = delivery.getProperties().getReplyTo();
+                Integer quantidade = registro.quantidadePedida(message);
+                if (respostaPara != null && quantidade != null) {
+                    AMQP.BasicProperties props = new AMQP.BasicProperties.Builder()
+                            .correlationId(delivery.getProperties().getCorrelationId())
+                            .contentType("application/json")
+                            .build();
+                    channel.basicPublish("", respostaPara, props,
+                            registro.ultimasEmJson(quantidade).getBytes(StandardCharsets.UTF_8));
+                    System.out.println("RESPONDIDO = ultimas " + quantidade + " operacoes enviadas para o ADM");
+                    return;
+                }
 
                 String linha = registro.salvar(message);
                 System.out.println("SALVO = " + linha);

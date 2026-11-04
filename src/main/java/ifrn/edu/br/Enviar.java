@@ -8,10 +8,12 @@ import java.nio.charset.StandardCharsets;
 
 public class Enviar {
 
-    static final String HOST = System.getenv().getOrDefault("RABBITMQ_HOST", "10.209.1.53");
+    static final String HOST = System.getenv().getOrDefault("RABBITMQ_HOST", "15.228.215.36");
+    static final String USUARIO = System.getenv().getOrDefault("RABBITMQ_USUARIO", "aluno");
+    static final String SENHA = System.getenv().getOrDefault("RABBITMQ_SENHA", "");
 
     public static void main(String[] args) {
-        enviarMensagem("augusto", "augusto");
+        enviarMensagem("augusto_erick", "augusto_erick");
     }
 
     public static void enviarMensagem(String message, String queue) {
@@ -19,8 +21,8 @@ public class Enviar {
 
         try {
             factory.setUri("amqp://" + HOST + ":5672");
-            factory.setUsername("admin");
-            factory.setPassword("admin");
+            factory.setUsername(USUARIO);
+            factory.setPassword(SENHA);
         } catch (Exception e) {
             System.out.println(e.getMessage());
             e.printStackTrace();

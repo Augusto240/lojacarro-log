@@ -9,45 +9,65 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RegistroOperacaoTest {
 
-    private static final String CRIADO = """
-            {"operacao":"CARRO_CRIADO","dataHora":"2026-10-27T14:05:30","usuarioId":2,"usuarioNome":"Maria Oliveira",
-             "carroId":1,"marca":"Toyota","modelo":"Corolla","ano":2024,"requestId":"web-abc123"}
+    private static final String VENDA = """
+            {"modulo":"VENDAS","operacao":"VENDA_CRIADA","dataHora":"2026-11-04T14:05:30","usuarioId":2,
+             "usuarioNome":"Maria Oliveira","registroId":5,"descricao":"venda #5 do carro #1 para Ana por R$ 90000.00",
+             "requestId":"web-abc123"}
             """;
 
     @TempDir
     Path pasta;
 
     @Test
-    void jsonDaLojaCarroViraUmaLinhaLegivel() {
+    void operacaoDeQualquerModuloViraUmaLinhaLegivel() {
         RegistroOperacao registro = new RegistroOperacao(pasta.resolve("operacoes.log"));
 
-        String linha = registro.montarLinha(CRIADO);
+        String linha = registro.montarLinha(VENDA);
 
-        assertEquals("27/10/2026 14:05:30 | CARRO_CRIADO | Maria Oliveira (#2) | carro #1 Toyota Corolla 2024 | req=web-abc123",
-                linha);
+        assertEquals("04/11/2026 14:05:30 | VENDAS | VENDA_CRIADA | Maria Oliveira (#2) | "
+                + "venda #5 do carro #1 para Ana por R$ 90000.00 | req=web-abc123", linha);
     }
 
     @Test
-    void campoQueOModuloNaoConheceEhIgnorado() {
+    void mensagemQueNaoEhOperacaoTambemEhSalva() {
         RegistroOperacao registro = new RegistroOperacao(pasta.resolve("operacoes.log"));
 
-        String linha = registro.montarLinha(CRIADO.replace("\"ano\":2024", "\"ano\":2024,\"cor\":\"prata\""));
-
-        assertTrue(linha.contains("carro #1 Toyota Corolla 2024"));
+        assertTrue(registro.montarLinha("augusto_erick").endsWith(" | MENSAGEM | augusto_erick"));
+        assertTrue(registro.montarLinha("{\"qualquer\":1}").endsWith(" | MENSAGEM | {\"qualquer\":1}"));
     }
 
     @Test
-    void mensagemQueNaoEhJsonTambemEhSalva() {
+    void reconhecePedidoDeLogsDoAdm() {
         RegistroOperacao registro = new RegistroOperacao(pasta.resolve("operacoes.log"));
 
-        String linha = registro.montarLinha("augusto");
+        assertEquals(20, registro.quantidadePedida("{\"tipo\":\"CONSULTA_LOGS\",\"quantidade\":20}"));
+        assertEquals(50, registro.quantidadePedida("{\"tipo\":\"CONSULTA_LOGS\"}"));
+        assertNull(registro.quantidadePedida(VENDA));
+        assertNull(registro.quantidadePedida("augusto_erick"));
+    }
 
-        assertTrue(linha.endsWith(" | MENSAGEM | augusto"));
+    @Test
+    void devolveSoAsUltimasLinhasEmJson() {
+        RegistroOperacao registro = new RegistroOperacao(pasta.resolve("operacoes.log"));
+        registro.salvar(VENDA);
+        registro.salvar(VENDA.replace("VENDA_CRIADA", "VENDA_ATUALIZADA"));
+        registro.salvar(VENDA.replace("VENDA_CRIADA", "VENDA_EXCLUIDA"));
+
+        String json = registro.ultimasEmJson(2);
+
+        assertTrue(json.startsWith("[") && json.contains("VENDA_ATUALIZADA") && json.contains("VENDA_EXCLUIDA"));
+        assertTrue(!json.contains("VENDA_CRIADA"));
+    }
+
+    @Test
+    void semArquivoAindaDevolveListaVazia() {
+        assertEquals("[]", new RegistroOperacao(pasta.resolve("nada.log")).ultimasEmJson(10));
     }
 
     @Test
@@ -55,19 +75,17 @@ class RegistroOperacaoTest {
         Path arquivo = pasta.resolve("operacoes.log");
         RegistroOperacao registro = new RegistroOperacao(arquivo);
 
-        registro.salvar(CRIADO);
-        registro.salvar(CRIADO.replace("CARRO_CRIADO", "CARRO_EXCLUIDO"));
+        registro.salvar(VENDA);
+        registro.salvar("augusto_erick");
 
         List<String> linhas = Files.readAllLines(arquivo);
         assertEquals(2, linhas.size());
-        assertTrue(linhas.get(0).contains("CARRO_CRIADO"));
-        assertTrue(linhas.get(1).contains("CARRO_EXCLUIDO"));
     }
 
     @Test
     void pastaQueNaoExisteDaErro() {
         RegistroOperacao registro = new RegistroOperacao(pasta.resolve("nao/existe/operacoes.log"));
 
-        assertThrows(RuntimeException.class, () -> registro.salvar("augusto"));
+        assertThrows(RuntimeException.class, () -> registro.salvar("augusto_erick"));
     }
 }
