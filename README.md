@@ -1,6 +1,6 @@
 # lojacarro-log
 
-Modulo de log da LojaCarro. Ele fica escutando a fila `augusto_erick` no RabbitMQ e salva num arquivo cada operacao
+Modulo de log da LojaCarro. Ele fica escutando a fila `augusto` no RabbitMQ e salva num arquivo cada operacao
 feita em qualquer modulo (carros, vendas, test drive, contabilidade, ADM e usuarios).
 
 Autor: Jose Augusto

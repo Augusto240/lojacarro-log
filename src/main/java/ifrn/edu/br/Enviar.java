@@ -13,7 +13,7 @@ public class Enviar {
     static final String SENHA = System.getenv().getOrDefault("RABBITMQ_SENHA", "");
 
     public static void main(String[] args) {
-        enviarMensagem("augusto_erick", "augusto_erick");
+        enviarMensagem("augusto", "augusto");
     }
 
     public static void enviarMensagem(String message, String queue) {

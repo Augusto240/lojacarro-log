@@ -31,8 +31,8 @@ public class Receber {
         Connection connection;
         Channel channel;
 
-        String QUEUE_NAME1 = "augusto_erick";
-        String EXCHANGE_NAME1 = "augusto_erick";
+        String QUEUE_NAME1 = "augusto";
+        String EXCHANGE_NAME1 = "augusto";
         try {
             factory = new ConnectionFactory();
             factory.setUri("amqp://" + Enviar.HOST + ":5672");

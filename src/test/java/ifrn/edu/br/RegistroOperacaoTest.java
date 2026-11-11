@@ -38,7 +38,7 @@ class RegistroOperacaoTest {
     void mensagemQueNaoEhOperacaoTambemEhSalva() {
         RegistroOperacao registro = new RegistroOperacao(pasta.resolve("operacoes.log"));
 
-        assertTrue(registro.montarLinha("augusto_erick").endsWith(" | MENSAGEM | augusto_erick"));
+        assertTrue(registro.montarLinha("augusto").endsWith(" | MENSAGEM | augusto"));
         assertTrue(registro.montarLinha("{\"qualquer\":1}").endsWith(" | MENSAGEM | {\"qualquer\":1}"));
     }
 
@@ -49,7 +49,7 @@ class RegistroOperacaoTest {
         assertEquals(20, registro.quantidadePedida("{\"tipo\":\"CONSULTA_LOGS\",\"quantidade\":20}"));
         assertEquals(50, registro.quantidadePedida("{\"tipo\":\"CONSULTA_LOGS\"}"));
         assertNull(registro.quantidadePedida(VENDA));
-        assertNull(registro.quantidadePedida("augusto_erick"));
+        assertNull(registro.quantidadePedida("augusto"));
     }
 
     @Test
@@ -76,7 +76,7 @@ class RegistroOperacaoTest {
         RegistroOperacao registro = new RegistroOperacao(arquivo);
 
         registro.salvar(VENDA);
-        registro.salvar("augusto_erick");
+        registro.salvar("augusto");
 
         List<String> linhas = Files.readAllLines(arquivo);
         assertEquals(2, linhas.size());
@@ -86,6 +86,6 @@ class RegistroOperacaoTest {
     void pastaQueNaoExisteDaErro() {
         RegistroOperacao registro = new RegistroOperacao(pasta.resolve("nao/existe/operacoes.log"));
 
-        assertThrows(RuntimeException.class, () -> registro.salvar("augusto_erick"));
+        assertThrows(RuntimeException.class, () -> registro.salvar("augusto"));
     }
 }
