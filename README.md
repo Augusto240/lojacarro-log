@@ -58,3 +58,12 @@ Para mandar uma mensagem de teste para a fila:
 ```
 RABBITMQ_SENHA=senha_do_professor java -cp target/lojacarro-log.jar ifrn.edu.br.Enviar
 ```
+
+## Porta
+
+O modulo roda na porta **8081** (muda com a variavel `PORTA`). Em `http://localhost:8081/logs` ele mostra as ultimas
+50 operacoes salvas, em JSON.
+
+As configuracoes vem das variaveis de ambiente (`RABBITMQ_HOST`, `RABBITMQ_USUARIO`, `RABBITMQ_SENHA`, `PORTA`). Na
+entrega elas ficam no `src/main/resources/entrega.properties`, que esta no `.gitignore` e so entra no `.jar`.
+
