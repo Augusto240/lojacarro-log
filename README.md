@@ -43,7 +43,7 @@ original, que devolvia `"true"` para a fila que vinha na mensagem.
 java -jar target/lojacarro-log.jar
 ```
 
-Por padrao conecta no RabbitMQ do professor (15.228.215.36, usuario `aluno`). A senha nao fica no codigo, entao
+Por padrao conecta no RabbitMQ do professor (localhost, usuario `aluno`). A senha nao fica no codigo, entao
 precisa passar ela na variavel `RABBITMQ_SENHA`:
 
 ```
