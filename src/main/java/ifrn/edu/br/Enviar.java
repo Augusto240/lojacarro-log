@@ -8,9 +8,9 @@ import java.nio.charset.StandardCharsets;
 
 public class Enviar {
 
-    static final String HOST = System.getenv().getOrDefault("RABBITMQ_HOST", "localhost");
-    static final String USUARIO = System.getenv().getOrDefault("RABBITMQ_USUARIO", "aluno");
-    static final String SENHA = System.getenv().getOrDefault("RABBITMQ_SENHA", "");
+    static final String HOST = Configuracao.ler("RABBITMQ_HOST", "localhost");
+    static final String USUARIO = Configuracao.ler("RABBITMQ_USUARIO", "aluno");
+    static final String SENHA = Configuracao.ler("RABBITMQ_SENHA", "");
 
     public static void main(String[] args) {
         enviarMensagem("augusto", "augusto");

@@ -13,13 +13,14 @@ import java.nio.file.Path;
 public class Receber {
 
     static RegistroOperacao registro = new RegistroOperacao(
-            Path.of(System.getenv().getOrDefault("ARQUIVO_OPERACOES", "operacoes.log")));
+            Path.of(Configuracao.ler("ARQUIVO_OPERACOES", "operacoes.log")));
 
     public static void main(String[] args) {
         if (Enviar.SENHA.isBlank()) {
             System.out.println("Defina a variavel RABBITMQ_SENHA com a senha do RabbitMQ antes de rodar");
         }
         try {
+            PaginaDeLogs.iniciar(registro, Integer.parseInt(Configuracao.ler("PORTA", "8081")));
             lerMensagem();
         } catch (IOException e) {
             throw new RuntimeException(e);
